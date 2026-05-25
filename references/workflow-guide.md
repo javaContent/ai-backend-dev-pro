@@ -1,0 +1,502 @@
+# 执行步骤详细指南
+
+## Step 0: 准入检查
+
+**目标**: 确认可以进入开发流程
+
+**准入条件**:
+1. 任务拆分目录 `DOCS/{需求号}/任务拆分/` 下有待开发的后端任务
+2. Git 分支和 Worktree 配置正确
+
+**操作流程**:
+
+1. **识别需求号**：
+   - 从用户输入提取需求号（如 "开发需求 1506090" → 需求号 = 1506090）
+   - 或从当前 Worktree/分支推断
+
+2. **检查任务拆分目录**：
+   ```bash
+   ls DOCS/{需求号}/任务拆分/
+   ```
+   读取 `任务索引.md`，确认有状态为「待开发」或「开发中」的任务。
+
+3. **检查 Git 分支**：
+   ```bash
+   git branch --show-current
+   git worktree list
+   ```
+   
+   - 当前分支应为 `feature/{需求号}`，如不正确则创建：
+     ```bash
+     git checkout -b feature/{需求号}
+     ```
+   
+   - Worktree 应为 `worktree-{需求号}`，如不正确则创建：
+     ```bash
+     git worktree add worktree-{需求号} feature/{需求号}
+     ```
+
+4. **输出准入确认**：
+   ```
+   ✅ 准入检查通过:
+   - 需求号: {需求号}
+   - 分支: feature/{需求号} ✓
+   - Worktree: worktree-{需求号} ✓
+   - 待开发任务数: {数量}
+   ```
+
+5. **反馈输出**（必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "0",
+     "stepName": "准入检查",
+     "status": "completed",
+     "currentTask": null,
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{已完成数}",
+       "inProgressTasks": "{开发中数}",
+       "pendingTasks": "{待开发数}"
+     },
+     "validation": {
+       "compile": "未执行",
+       "test": "未执行",
+       "todoCheck": "未执行",
+       "missingCheck": "未执行"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "准入检查通过，准备开始开发"
+   }
+   </FEEDBACK>
+   ```
+
+---
+
+## Step 1: 获取任务
+
+**目标**: 先阅读项目知识库理解项目背景，再获取待开发任务
+
+**重要原则**: 编码前必须先理解项目整体知识，确保代码符合项目规范和架构设计
+
+**操作流程**:
+
+1. **阅读项目知识库**（必须首先执行）：
+   
+   **目的**: 深入理解项目整体架构、编码规范、业务领域
+   
+   ```bash
+   # 列出项目知识库目录
+   ls DOCS/项目知识库/
+   
+   # 逐一阅读项目知识文档
+   cat DOCS/项目知识库/编码规范.md
+   cat DOCS/项目知识库/技术栈说明.md
+   cat DOCS/项目知识库/架构设计.md
+   cat DOCS/项目知识库/业务领域.md
+   cat DOCS/项目知识库/测试配置.md
+   ```
+   
+   **阅读重点**:
+   - **编码规范**: 命名规范、包结构规范、注释规范、代码风格
+   - **技术栈**: Spring Boot版本、Java版本、框架组件
+   - **架构设计**: 分层架构、模块划分、接口设计原则
+   - **业务领域**: 核心业务概念、领域模型、业务规则
+   - **测试配置**: 测试命令、测试规范、覆盖率要求
+   
+   **理解确认**:
+   ```
+   📚 项目知识已理解:
+   - 编码规范: {核心规范要点}
+   - 技术栈: {主要技术栈}
+   - 架构设计: {分层架构说明}
+   - 业务领域: {核心业务概念}
+   - 测试配置: {测试命令}
+   ```
+
+2. **读取任务索引**：
+   ```bash
+   cat DOCS/{需求号}/任务拆分/任务索引.md
+   ```
+   找到下一个待开发任务。
+
+3. **读取具体任务文件**：
+   ```bash
+   cat DOCS/{需求号}/任务拆分/任务{n}.md
+   ```
+   提取任务详情：任务名称、描述、涉及文件、接口设计、技术要求。
+
+4. **读取需求知识库**（补充阅读）：
+   ```bash
+   ls DOCS/{需求号}/知识库/
+   cat DOCS/{需求号}/知识库/*.md
+   ```
+
+5. **更新任务状态**：
+   将任务状态从「待开发」改为「开发中」，同步更新任务索引。
+
+6. **反馈输出**（必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "1",
+     "stepName": "获取任务",
+     "status": "completed",
+     "currentTask": {
+       "id": "任务{n}",
+       "name": "{任务名称}",
+       "status": "开发中"
+     },
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{已完成数}",
+       "inProgressTasks": "{开发中数}",
+       "pendingTasks": "{待开发数}"
+     },
+     "validation": {
+       "compile": "未执行",
+       "test": "未执行",
+       "todoCheck": "未执行",
+       "missingCheck": "未执行"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "项目知识库已理解，已获取任务{n}，开始编码实现"
+   }
+   </FEEDBACK>
+   ```
+
+---
+
+## Step 2: 编码实现
+
+**目标**: 按任务要求实现代码，遵循知识库规范
+
+**实现原则**:
+- **规范优先**: 严格遵循项目知识库中的编码规范
+- **分层清晰**: Controller → Service → Repository → Entity
+- **单一职责**: 每个类/方法只做一件事
+- **注释适度**: 只在必要时添加注释
+
+**实现顺序**（由内向外）:
+1. Entity 层 - 数据库实体修改/新增
+2. Repository 层 - 数据访问接口
+3. Service 层 - 业务逻辑实现
+4. Controller/RPC 层 - 接口暴露
+5. DTO/VO 层 - 请求响应对象
+
+**操作流程**:
+
+1. **分析任务涉及的文件和层级**
+
+2. **按分层顺序实现代码**:
+   - 先读取现有相关文件，理解现有结构
+   - 新增/修改代码，确保与现有代码风格一致
+   - 遵循知识库中的命名规范、包结构规范
+
+3. **关键检查点**:
+   - [ ] 是否遵循项目知识库编码规范
+   - [ ] 是否正确处理多租户（如有要求）
+   - [ ] 是否添加了必要的异常处理
+   - [ ] 是否遵循接口设计规范
+
+4. **反馈输出**（必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "2",
+     "stepName": "编码实现",
+     "status": "completed",
+     "currentTask": {
+       "id": "任务{n}",
+       "name": "{任务名称}",
+       "status": "开发中"
+     },
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{已完成数}",
+       "inProgressTasks": "{开发中数}",
+       "pendingTasks": "{待开发数}"
+     },
+     "validation": {
+       "compile": "未执行",
+       "test": "未执行",
+       "todoCheck": "未执行",
+       "missingCheck": "未执行"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "任务{n}编码完成，准备验证测试"
+   }
+   </FEEDBACK>
+   ```
+
+---
+
+## Step 3: 验证测试
+
+**目标**: 确保代码编译通过、测试通过、无遗漏
+
+**验证项目**:
+
+1. **编译验证**：
+   执行知识库中配置的编译命令（默认 `mvn compile`）
+
+2. **测试验证**：
+   执行知识库中配置的测试命令（默认 `mvn test`）
+
+3. **TODO 检查**：
+   ```bash
+   grep -r "TODO" --include="*.java" .
+   ```
+
+4. **漏改检查**：
+   - 对照任务要求，确认所有涉及文件都已处理
+   - 对照接口设计，确认所有字段都已实现
+
+**验证结果处理**:
+
+| 检查项 | 结果 | 处理 |
+|--------|------|------|
+| 编译 | 失败 | 进入 Step 4 修复循环 |
+| 测试 | 失败 | 进入 Step 4 修复循环 |
+| TODO | 存在 | 进入 Step 4 修复循环 |
+| 漏改 | 存在 | 进入 Step 4 修复循环 |
+| 全部通过 | - | 进入 Step 5 更新状态 |
+
+5. **反馈输出**（必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "3",
+     "stepName": "验证测试",
+     "status": "{passed/failed}",
+     "currentTask": {
+       "id": "任务{n}",
+       "name": "{任务名称}",
+       "status": "开发中"
+     },
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{已完成数}",
+       "inProgressTasks": "{开发中数}",
+       "pendingTasks": "{待开发数}"
+     },
+     "validation": {
+       "compile": "{通过/失败}",
+       "test": "{通过/失败}",
+       "todoCheck": "{无遗留/有遗留}",
+       "missingCheck": "{无遗漏/有遗漏}"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "{验证结果描述}"
+   }
+   </FEEDBACK>
+   ```
+
+---
+
+## Step 4: 修复循环
+
+**目标**: 修复验证中发现的问题，直到全部通过
+
+**触发条件**: Step 3 验证中有任一项失败
+
+**修复流程**:
+
+1. **分析失败原因**:
+   - 编译失败 → 分析错误日志，定位错误位置
+   - 测试失败 → 分析测试报告，定位失败测试
+   - TODO 存在 → 列出所有 TODO 位置
+   - 漏改存在 → 列出遗漏的文件/字段
+
+2. **逐一修复**:
+   - 编译错误：修正语法、导入、类型等问题
+   - 测试失败：修正业务逻辑、数据准备等问题
+   - TODO：完成或移除 TODO 注释
+   - 漏改：补充遗漏的实现
+
+3. **重新验证**:
+   回到 Step 3 重新执行验证。
+
+4. **循环直到通过**:
+   ```
+   ❌ 验证失败 → 🔧 修复 → ✅ 重新验证 → (通过?) → Step 5
+                                      │
+                                      No → 继续修复循环
+   ```
+
+**修复记录**:
+每次修复应在 `exec_proc.md` 中记录：失败原因、修复内容、修复时间。
+
+5. **反馈输出**（每次修复后必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "4",
+     "stepName": "修复循环",
+     "status": "{repairing/completed}",
+     "currentTask": {
+       "id": "任务{n}",
+       "name": "{任务名称}",
+       "status": "开发中"
+     },
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{已完成数}",
+       "inProgressTasks": "{开发中数}",
+       "pendingTasks": "{待开发数}"
+     },
+     "validation": {
+       "compile": "{通过/失败}",
+       "test": "{通过/失败}",
+       "todoCheck": "{无遗留/有遗留}",
+       "missingCheck": "{无遗漏/有遗漏}"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "修复第{m}次：{修复内容描述}"
+   }
+   </FEEDBACK>
+   ```
+
+---
+
+## Step 5: 更新状态
+
+**目标**: 记录任务完成，更新过程文档
+
+**操作流程**:
+
+1. **更新任务文件状态**:
+   在 `DOCS/{需求号}/任务拆分/任务{n}.md` 中：
+   - 状态改为「已完成」
+   - 记录完成时间、修改的文件列表
+
+2. **更新任务索引**:
+   在 `DOCS/{需求号}/任务拆分/任务索引.md` 中：
+   - 更新对应任务的状态为「已完成」
+   - 更新整体进度统计
+
+3. **更新 exec_proc.md**:
+   在 `DOCS/{需求号}/后端编码/exec_proc.md` 中追加任务完成记录。
+
+4. **检查是否有下一个任务**:
+   - 有 → 回到 Step 1 继续开发
+   - 无 → 进入 Step 6 准出检查
+
+5. **反馈输出**（必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "5",
+     "stepName": "更新状态",
+     "status": "completed",
+     "currentTask": {
+       "id": "任务{n}",
+       "name": "{任务名称}",
+       "status": "已完成"
+     },
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{已完成数}",
+       "inProgressTasks": "{开发中数}",
+       "pendingTasks": "{待开发数}"
+     },
+     "validation": {
+       "compile": "通过",
+       "test": "通过",
+       "todoCheck": "无遗留",
+       "missingCheck": "无遗漏"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "任务{n}已完成，进度: {已完成数}/{总数}"
+   }
+   </FEEDBACK>
+   ```
+
+---
+
+## Step 6: 准出检查
+
+**目标**: 确认所有开发任务已完成，满足准出标准
+
+**准出标准**:
+1. ✅ 所有任务都已完成
+2. ✅ 无 TODO 注释遗留
+3. ✅ 无漏改
+4. ✅ 编译通过
+5. ✅ 测试通过
+
+**操作流程**:
+
+1. **最终验证**:
+   ```bash
+   mvn compile
+   mvn test
+   grep -r "TODO" --include="*.java" .
+   ```
+
+2. **检查任务索引**:
+   确认所有任务状态为「已完成」。
+
+3. **输出准出确认**:
+   ```
+   ✅ 准出检查通过:
+   - 所有任务: 已完成 ({总数}/{总数})
+   - 编译: 通过 ✓
+   - 测试: 通过 ✓
+   - TODO: 无遗留 ✓
+   - 漏改: 无遗漏 ✓
+   ```
+
+4. **完成提示**:
+   ```
+   ✅ 后端开发任务已完成！
+   
+   💡 后续建议:
+   - 如需提交代码，可使用 git-merge 技能
+   - 如发现 Bug，请新开对话处理
+   ```
+
+5. **反馈输出**（必须执行）：
+   ```json
+   <FEEDBACK>
+   {
+     "skill": "backend-dev-pro",
+     "demandId": "{需求号}",
+     "step": "6",
+     "stepName": "准出检查",
+     "status": "completed",
+     "currentTask": null,
+     "progress": {
+       "totalTasks": "{总数}",
+       "completedTasks": "{总数}",
+       "inProgressTasks": "0",
+       "pendingTasks": "0"
+     },
+     "validation": {
+       "compile": "通过",
+       "test": "通过",
+       "todoCheck": "无遗留",
+       "missingCheck": "无遗漏"
+     },
+     "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+     "message": "所有任务已完成，准出检查通过，后端开发结束"
+   }
+   </FEEDBACK>
+   ```
+
+6. **最终更新任务索引**：
+   - 所有任务状态更新为「已完成」
+   - 进度统计：已完成 = 总数
+   - 标记整体状态为「开发完成」
