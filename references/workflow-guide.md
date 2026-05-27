@@ -266,7 +266,7 @@
 | 测试 | 失败 | 进入 Step 4 修复循环 |
 | TODO | 存在 | 进入 Step 4 修复循环 |
 | 漏改 | 存在 | 进入 Step 4 修复循环 |
-| 全部通过 | - | 进入 Step 5 更新状态 |
+| 全部通过 | - | 进入 Step 3.5 启动验证 |
 
 5. **反馈输出**（必须执行）：
    ```json
@@ -299,6 +299,160 @@
    }
    </FEEDBACK>
    ```
+
+---
+
+## Step 3.5: 启动验证（新增）
+
+**目标**: 验证后端服务能够正常启动并响应请求
+
+**⚠️ 重要说明**: 这是运行时验证，在静态验证通过后执行，确保服务能实际运行。
+
+**验证项目**:
+
+### 1. 打包验证
+
+确保项目能够打包成可执行 jar：
+
+```bash
+# 执行打包（跳过测试，因为已在 Step 3 验证）
+mvn package -DskipTests -f worktree-{需求号}/icis/pom.xml
+```
+
+**验证结果处理**:
+| 结果 | 处理 |
+|------|------|
+| 打包成功 | 继续 Step 3.5.2 启动验证 |
+| 打包失败 | 进入 Step 4 修复循环 |
+
+### 2. 启动验证（后台启动）
+
+启动后端服务并等待就绪：
+
+```bash
+# 后台启动服务
+java -jar worktree-{需求号}/icis/icis-boot/target/icis-boot-*.jar > worktree-{需求号}/startup.log 2>&1 &
+echo $! > worktree-{需求号}/backend.pid
+
+# 等待服务启动（最多60秒）
+for i in {1..60}; do
+  if grep -q "Started.*Application" worktree-{需求号}/startup.log 2>/dev/null; then
+    echo "服务启动成功"
+    break
+  fi
+  sleep 1
+done
+```
+
+**验证结果处理**:
+| 结果 | 处理 |
+|------|------|
+| 启动成功（"Started"日志出现） | 继续 Step 3.5.3 API响应检查 |
+| 启动失败 | 检查 startup.log，进入 Step 4 修复循环 |
+| 启动超时（60秒无响应） | 检查数据库连接、端口配置 |
+
+### 3. API响应检查
+
+验证 API 接口可访问：
+
+```bash
+# 检查 API 文档页面（Swagger/Knife4j）
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8888/doc.html
+
+# 或检查健康检查接口（如有）
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8888/actuator/health
+```
+
+**⚠️ 鉴权处理策略**:
+
+| HTTP状态码 | 含义 | 验证结果 |
+|------------|------|----------|
+| **200** | 服务正常，无鉴权 | ✅ 验证通过 |
+| **401** | 服务正常，需要认证 | ✅ 验证通过（服务已启动，接口存在） |
+| **403** | 服务正常，权限不足 | ✅ 验证通过（服务已启动，接口存在） |
+| **404** | 接口不存在 | ⚠️ 需要检查接口路径配置 |
+| **500** | 服务内部错误 | ❌ 验证失败，进入修复循环 |
+| **连接失败** | 服务未启动或端口错误 | ❌ 验证失败，检查启动日志 |
+
+**说明**: 401/403 表示服务已启动且接口存在，只是需要认证。这说明后端代码运行正常，属于验证通过。
+
+### 4. 启动日志检查
+
+检查启动过程中是否有错误：
+
+```bash
+# 检查是否有 Error/Exception（排除预期的警告）
+grep -i "Error\|Exception" worktree-{需求号}/startup.log | grep -v "WARN" | head -20
+```
+
+**验证结果处理**:
+| 结果 | 处理 |
+|------|------|
+| 无 Error/Exception | ✅ 启动日志正常 |
+| 有 Error（非WARN） | 检查错误详情，判断是否影响功能 |
+
+### 5. 清理验证进程
+
+验证完成后关闭测试服务：
+
+```bash
+# 关闭后端服务
+if [ -f worktree-{需求号}/backend.pid ]; then
+  kill $(cat worktree-{需求号}/backend.pid) 2>/dev/null
+  rm worktree-{需求号}/backend.pid
+fi
+```
+
+**验证结果汇总**:
+
+| 检查项 | 期望结果 | 实际结果 | 状态 |
+|--------|----------|----------|------|
+| 打包 | 成功 | - | - |
+| 启动 | "Started"日志 | - | - |
+| API响应 | 200/401/403 | - | - |
+| 启动日志 | 无Error | - | - |
+
+**反馈输出**（必须执行）：
+```json
+<FEEDBACK>
+{
+  "skill": "backend-dev-pro",
+  "demandId": "{需求号}",
+  "step": "3.5",
+  "stepName": "启动验证",
+  "status": "{passed/failed}",
+  "currentTask": {
+    "id": "任务{n}",
+    "name": "{任务名称}",
+    "status": "开发中"
+  },
+  "progress": {
+    "totalTasks": "{总数}",
+    "completedTasks": "{已完成数}",
+    "inProgressTasks": "{开发中数}",
+    "pendingTasks": "{待开发数}"
+  },
+  "validation": {
+    "package": "{成功/失败}",
+    "startup": "{成功/失败}",
+    "apiResponse": "{HTTP状态码}",
+    "startupLog": "{正常/有错误}"
+  },
+  "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+  "message": "启动验证{通过/失败}，API响应{状态码}"
+}
+</FEEDBACK>
+```
+
+**验证结果处理**:
+
+| 结果 | 处理 |
+|------|------|
+| 全部通过 | 进入 Step 4 修复循环（如 Step 3 有问题）或 Step 5 更新状态 |
+| 打包/启动失败 | 进入 Step 4 修复循环 |
+| API 500错误 | 进入 Step 4 修复循环，检查运行时错误 |
+| API 404错误 | 检查接口路径配置，可能需要修复 |
+| API 401/403 | ✅ 视为通过（服务已启动，需要认证） |
 
 ---
 

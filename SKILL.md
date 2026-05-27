@@ -20,7 +20,8 @@ requires_tools: [Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion]
 requires_bins: [git, mvn, java]
 metadata:
   author: lzw3
-  version: 1.3.0
+  version: 1.4.0
+  changes: 新增 Step 3.5 启动验证环节，包含打包验证、启动验证、API响应检查，处理鉴权返回401/403的情况
 ---
 
 # Java 后端开发 Skill (backend-dev-pro)
@@ -140,6 +141,7 @@ cd worktree-{需求号} && mvn compile
 | Step 1 | 获取任务（含知识库阅读） | [workflow-guide.md](references/workflow-guide.md#step-1-获取任务) |
 | Step 2 | 编码实现 | [workflow-guide.md](references/workflow-guide.md#step-2-编码实现) |
 | Step 3 | 验证测试 | [workflow-guide.md](references/workflow-guide.md#step-3-验证测试) |
+| Step 3.5 | **启动验证（新增）** | [workflow-guide.md](references/workflow-guide.md#step-35-启动验证新增) |
 | Step 4 | 修复循环 | [workflow-guide.md](references/workflow-guide.md#step-4-修复循环) |
 | Step 5 | 更新状态 | [workflow-guide.md](references/workflow-guide.md#step-5-更新状态) |
 | Step 6 | 准出检查 | [workflow-guide.md](references/workflow-guide.md#step-6-准出检查) |
@@ -167,6 +169,9 @@ cd worktree-{需求号} && mvn compile
 - 所有任务已完成
 - 编译通过
 - 测试通过
+- **打包成功**
+- **启动成功（服务能运行）**
+- **API响应正常（200/401/403）**
 - 无 TODO 遗留
 - 无漏改
 
@@ -186,6 +191,9 @@ cd worktree-{需求号} && mvn compile
 - [ ] 代码实现遵循规范
 - [ ] 编译验证通过
 - [ ] 测试验证通过
+- [ ] **打包验证通过（新增）**
+- [ ] **启动验证通过（新增）**
+- [ ] **API响应检查通过（新增）**
 - [ ] 无 TODO 遗留
 - [ ] 无漏改
 - [ ] exec_proc.md 已更新
@@ -195,6 +203,7 @@ cd worktree-{需求号} && mvn compile
 ### 准出阶段 (Step 6)
 - [ ] 所有任务已完成
 - [ ] 最终验证通过
+- [ ] **启动验证通过（新增）**
 - [ ] 任务索引整体状态已更新为「开发完成」
 - [ ] 最终反馈输出已执行
 
