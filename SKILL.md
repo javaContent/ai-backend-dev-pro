@@ -20,8 +20,10 @@ requires_tools: [Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion]
 requires_bins: [git, mvn, java]
 metadata:
   author: lzw3
-  version: 1.4.0
-  changes: 新增 Step 3.5 启动验证环节，包含打包验证、启动验证、API响应检查，处理鉴权返回401/403的情况
+  version: 1.5.0
+  changes: |
+    - v1.5.0: 新增 Step 5.5 更新TFS任务标签逻辑：通过任务名称判断后端任务，新增'AI-CODING'标签
+    - v1.4.0: 新增 Step 3.5 启动验证环节，包含打包验证、启动验证、API响应检查，处理鉴权返回401/403的情况
 ---
 
 # Java 后端开发 Skill (ai-backend-dev-pro)
@@ -49,7 +51,7 @@ metadata:
 ## 执行流程
 
 ```
-Step 0: 准入检查     → 确认任务目录、Git分支、Worktree
+Step 0: 准入检查     → 认任务目录、Git分支、Worktree
    ↓
 Step 1: 获取任务     → 阅读项目知识库 → 获取待开发任务
    ↓
@@ -58,7 +60,11 @@ Step 2: 编码实现     → 按任务要求实现代码
 Step 3: 验证测试     → 编译 + 测试 + TODO检查 + 漏改检查
    ↓ (失败) → Step 4: 修复循环 → 回到 Step 3
    ↓ (通过)
+Step 3.5: 启动验证   → 打包 + 启动 + API响应检查
+   ↓
 Step 5: 更新状态     → 更新 exec_proc.md、任务索引
+   ↓
+Step 5.5: 更新标签   → 给TFS后端任务新增'AI-CODING'标签（新增）
    ↓ (有下一个任务) → 回到 Step 1
    ↓ (无)
 Step 6: 准出检查     → 确认所有任务完成
@@ -141,9 +147,10 @@ cd worktree-{需求号} && mvn compile
 | Step 1 | 获取任务（含知识库阅读） | [workflow-guide.md](references/workflow-guide.md#step-1-获取任务) |
 | Step 2 | 编码实现 | [workflow-guide.md](references/workflow-guide.md#step-2-编码实现) |
 | Step 3 | 验证测试 | [workflow-guide.md](references/workflow-guide.md#step-3-验证测试) |
-| Step 3.5 | **启动验证（新增）** | [workflow-guide.md](references/workflow-guide.md#step-35-启动验证新增) |
+| Step 3.5 | 启动验证 | [workflow-guide.md](references/workflow-guide.md#step-35-启动验证新增) |
 | Step 4 | 修复循环 | [workflow-guide.md](references/workflow-guide.md#step-4-修复循环) |
 | Step 5 | 更新状态 | [workflow-guide.md](references/workflow-guide.md#step-5-更新状态) |
+| Step 5.5 | **更新TFS任务标签（新增）** | [workflow-guide.md](references/workflow-guide.md#step-55-更新tfs任务标签新增) |
 | Step 6 | 准出检查 | [workflow-guide.md](references/workflow-guide.md#step-6-准出检查) |
 
 **详细执行步骤请查阅**：[references/workflow-guide.md](references/workflow-guide.md)
@@ -191,19 +198,27 @@ cd worktree-{需求号} && mvn compile
 - [ ] 代码实现遵循规范
 - [ ] 编译验证通过
 - [ ] 测试验证通过
-- [ ] **打包验证通过（新增）**
-- [ ] **启动验证通过（新增）**
-- [ ] **API响应检查通过（新增）**
+- [ ] 打包验证通过
+- [ ] 启动验证通过
+- [ ] API响应检查通过
 - [ ] 无 TODO 遗留
 - [ ] 无漏改
 - [ ] exec_proc.md 已更新
 - [ ] 任务索引已更新
 - [ ] 反馈输出已执行
 
+### 标签更新阶段 (Step 5.5)
+- [ ] 任务类型判定已执行
+- [ ] 后端任务 TFS ID 已获取
+- [ ] AI-CODING 标签已添加（后端任务）
+- [ ] 标签更新记录已写入 exec_proc.md
+- [ ] 反馈输出已执行
+
 ### 准出阶段 (Step 6)
 - [ ] 所有任务已完成
 - [ ] 最终验证通过
-- [ ] **启动验证通过（新增）**
+- [ ] 启动验证通过
+- [ ] TFS标签更新完成
 - [ ] 任务索引整体状态已更新为「开发完成」
 - [ ] 最终反馈输出已执行
 

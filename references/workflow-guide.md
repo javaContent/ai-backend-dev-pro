@@ -542,11 +542,7 @@ fi
 3. **更新 exec_proc.md**:
    在 `DOCS/{需求号}/后端编码/exec_proc.md` 中追加任务完成记录。
 
-4. **检查是否有下一个任务**:
-   - 有 → 回到 Step 1 继续开发
-   - 无 → 进入 Step 6 准出检查
-
-5. **反馈输出**（必须执行）：
+4. **反馈输出**（必须执行）：
    ```json
    <FEEDBACK>
    {
@@ -573,10 +569,202 @@ fi
        "missingCheck": "无遗漏"
      },
      "timestamp": "{yyyy-mm-dd HH:mm:ss}",
-     "message": "任务{n}已完成，进度: {已完成数}/{总数}"
+     "message": "任务{n}已完成，进度: {已完成数}/{总数}，进入Step 5.5更新TFS标签"
    }
    </FEEDBACK>
    ```
+
+5. **进入 Step 5.5**：
+   - 执行 Step 5.5 更新 TFS 任务标签逻辑
+   - 完成后检查是否有下一个任务：
+     - 有 → 回到 Step 1 继续开发
+     - 无 → 进入 Step 6 准出检查
+
+---
+
+## Step 5.5: 更新TFS任务标签（新增）
+
+**目标**: 给完成的后端任务在 TFS 上添加 'AI-CODING' 标签，标记该任务由 AI 自动编码完成
+
+**⚠️ 重要说明**: 此步骤在 Step 5 更新状态后执行，只处理后端相关任务。
+
+**后端任务判定规则**:
+
+通过任务名称判断任务是否为后端任务，以下关键词判定为后端任务：
+
+| 关键词 | 说明 |
+|--------|------|
+| 后端、接口、API、服务、Service | 明确的后端关键词 |
+| Controller、Dao、Mapper、Entity | Java 分层架构关键词 |
+| 数据库、SQL、存储、持久化 | 数据层关键词 |
+| RPC、微服务、Spring Boot | 技术栈关键词 |
+| **排除关键词**：前端、页面、UI、Vue、组件 | 非后端任务 |
+
+**判定逻辑**:
+```
+任务名称包含 "后端/接口/API/服务/Service/Controller/Dao/Mapper/Entity/数据库/SQL"
+  → 判定为后端任务
+任务名称包含 "前端/页面/UI/Vue/组件"
+  → 判定为非后端任务，跳过此步骤
+```
+
+**操作流程**:
+
+### 1. 判断任务类型
+
+```bash
+# 从任务名称判断是否为后端任务
+任务名称 = "{任务{n}.md 中的标题}"
+
+# 后端任务关键词（包含即判定为后端）
+后端关键词 = ["后端", "接口", "API", "服务", "Service", "Controller", "Dao", "Mapper", "Entity", "数据库", "SQL", "存储", "持久化", "RPC", "微服务", "Spring Boot"]
+
+# 前端任务关键词（包含即判定为非后端，跳过）
+前端关键词 = ["前端", "页面", "UI", "Vue", "组件", "Element"]
+
+# 判断逻辑
+if 任务名称 contains 任意前端关键词:
+    判定结果 = "非后端任务"
+    跳过此步骤，继续检查下一个任务或进入 Step 6
+elif 任务名称 contains 任意后端关键词:
+    判定结果 = "后端任务"
+    执行标签更新
+else:
+    # 默认判断：任务拆分目录在"后端编码"下，默认为后端任务
+    判定结果 = "后端任务（默认）"
+    执行标签更新
+```
+
+### 2. 获取任务对应的 TFS 工作项 ID
+
+从任务文件中提取 TFS 工作项 ID：
+
+```bash
+# 读取任务文件
+cat DOCS/{需求号}/任务拆分/任务{n}.md
+
+# 提取 TFS ID（从任务基本信息中获取）
+TFS_ID = 任务文件中的 "需求号" 或 "TFS工作项ID" 字段
+```
+
+**⚠️ 说明**：
+- 如果任务文件中没有 TFS ID，则跳过此任务
+- 如果需求号即为 TFS 父需求 ID，则查找对应的子任务 TFS ID
+
+### 3. 查询子任务 TFS ID
+
+如果任务对应的是 TFS 子任务（而非父需求），需要查询对应的子任务 ID：
+
+```bash
+# 获取父需求下的子任务列表
+node .claude/skills/ai-tfs-integration/tools/get-workitem-relations.mjs {父需求ID} children
+
+# 根据任务名称匹配对应的子任务 TFS ID
+子任务列表中标题包含 "{任务名称}" 的工作项 ID
+```
+
+### 4. 添加 'AI-CODING' 标签
+
+调用 ai-tfs-integration 技能为工作项添加标签：
+
+```bash
+# 添加标签命令
+node .claude/skills/ai-tfs-integration/tools/tfs-client.mjs add-tag {TFS_ID} "AI-CODING"
+```
+
+**或使用 Skill 工具调用**：
+
+```markdown
+Skill: ai-tfs-integration
+指令: 为工作项 {TFS_ID} 添加标签 "AI-CODING"
+```
+
+### 5. 验证标签添加结果
+
+```bash
+# 查询工作项确认标签已添加
+node .claude/skills/ai-tfs-integration/tools/tfs-query.mjs get {TFS_ID}
+
+# 检查返回结果中的 tags 字段是否包含 "AI-CODING"
+```
+
+### 6. 更新 exec_proc.md 记录
+
+在 `DOCS/{需求号}/后端编码/exec_proc.md` 中追加标签更新记录：
+
+```markdown
+### Step 5.5: 更新TFS任务标签
+
+**任务**: 任务{n} - {任务名称}
+**判定结果**: 后端任务
+**TFS工作项ID**: {TFS_ID}
+**标签添加**: AI-CODING
+**添加时间**: {yyyy-mm-dd HH:mm}
+**添加结果**: ✅ 成功 / ❌ 失败（{失败原因}）
+```
+
+### 7. 处理异常情况
+
+| 异常情况 | 处理方式 |
+|----------|----------|
+| 任务文件无 TFS ID | 记录 WARN，跳过此任务，继续下一个 |
+| TFS 查询失败 | 记录 ERROR，继续流程（不阻塞） |
+| 标签添加失败 | 记录 ERROR，继续流程（不阻塞） |
+| 已有 AI-CODING 标签 | 记录 INFO，跳过添加，继续流程 |
+| 任务判定为非后端 | 记录 INFO，跳过此步骤 |
+
+**日志记录格式**：
+
+```
+[INFO] Step 5.5-更新TFS标签：任务{n} - {任务名称}
+       - 任务类型判定：后端任务 / 非后端任务（跳过）
+       - TFS工作项ID：{ID}
+       - 标签添加：✅ 成功 / ❌ 失败 / ⏭ 已存在
+
+[WARN] Step 5.5-更新TFS标签：任务{n} 无TFS ID，跳过
+
+[ERROR] Step 5.5-更新TFS标签：TFS查询失败，{错误信息}
+```
+
+### 8. 反馈输出（必须执行）
+
+```json
+<FEEDBACK>
+{
+  "skill": "ai-backend-dev-pro",
+  "demandId": "{需求号}",
+  "step": "5.5",
+  "stepName": "更新TFS任务标签",
+  "status": "completed",
+  "currentTask": {
+    "id": "任务{n}",
+    "name": "{任务名称}",
+    "status": "已完成",
+    "taskType": "后端任务 / 非后端任务",
+    "tfsId": "{TFS_ID 或 null}"
+  },
+  "progress": {
+    "totalTasks": "{总数}",
+    "completedTasks": "{已完成数}",
+    "inProgressTasks": "{开发中数}",
+    "pendingTasks": "{待开发数}"
+  },
+  "tagUpdate": {
+    "taskType": "后端任务 / 非后端任务（跳过）",
+    "tfsId": "{TFS_ID}",
+    "tagName": "AI-CODING",
+    "result": "成功 / 失败 / 已存在 / 跳过"
+  },
+  "timestamp": "{yyyy-mm-dd HH:mm:ss}",
+  "message": "TFS标签更新完成，{结果描述}"
+}
+</FEEDBACK>
+```
+
+### 9. 完成后流程
+
+- 有下一个待开发任务 → 回到 Step 1 继续开发
+- 所有任务已完成 → 进入 Step 6 准出检查
 
 ---
 
