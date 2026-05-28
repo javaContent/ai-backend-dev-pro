@@ -12,7 +12,7 @@ description: |
 
   **不触发**：前端 Vue/React、Python/Go/Node.js、纯 SQL 优化、Docker/K8s
 
-  **⚠️ 静默返回**：此技能是 auto-dev-pro 的子Agent。完成后静默返回（只更新索引文件），不输出状态报告。主调度自动继续执行后续步骤。
+  **⚠️ 静默返回**：此技能是 ai-auto-dev 的子Agent。完成后静默返回（只更新索引文件），不输出状态报告。主调度自动继续执行后续步骤。
 keywords: [开发需求, 实现需求, 后端开发, Java开发, SpringBoot]
 tags: [开发需求, 实现需求, 后端开发]
 priority: 10
@@ -24,7 +24,7 @@ metadata:
   changes: 新增 Step 3.5 启动验证环节，包含打包验证、启动验证、API响应检查，处理鉴权返回401/403的情况
 ---
 
-# Java 后端开发 Skill (backend-dev-pro)
+# Java 后端开发 Skill (ai-backend-dev-pro)
 
 ## 概述
 
@@ -38,7 +38,7 @@ metadata:
 
 **子Agent身份说明**：
 
-此技能通常作为 **auto-dev-pro** 的子Agent被调用，完成 Step 2（后端编码）任务。
+此技能通常作为 **ai-auto-dev** 的子Agent被调用，完成 Step 2（后端编码）任务。
 
 **调用方式**：主调度通过 Agent 工具启动子Agent，子Agent自主读取此技能文件并执行。
 

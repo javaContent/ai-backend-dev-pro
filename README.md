@@ -1,4 +1,4 @@
-# backend-dev-pro
+# ai-backend-dev-pro
 
 Java Spring Boot / AKSO 框架后端开发 Skill（简化流程版）。
 
@@ -18,7 +18,7 @@ Java Spring Boot / AKSO 框架后端开发 Skill（简化流程版）。
 ## 目录结构
 
 ```
-backend-dev-pro/
+ai-backend-dev-pro/
 ├── SKILL.md                    # 技能主文件（精简版）
 ├── README.md                   # 说明文件
 ├── references/                 # 参考文档

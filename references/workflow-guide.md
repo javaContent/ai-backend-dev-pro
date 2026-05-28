@@ -49,7 +49,7 @@
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "0",
      "stepName": "准入检查",
@@ -141,7 +141,7 @@
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "1",
      "stepName": "获取任务",
@@ -207,7 +207,7 @@
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "2",
      "stepName": "编码实现",
@@ -272,7 +272,7 @@
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "3",
      "stepName": "验证测试",
@@ -416,7 +416,7 @@ fi
 ```json
 <FEEDBACK>
 {
-  "skill": "backend-dev-pro",
+  "skill": "ai-backend-dev-pro",
   "demandId": "{需求号}",
   "step": "3.5",
   "stepName": "启动验证",
@@ -493,7 +493,7 @@ fi
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "4",
      "stepName": "修复循环",
@@ -550,7 +550,7 @@ fi
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "5",
      "stepName": "更新状态",
@@ -618,7 +618,7 @@ fi
    ✅ 后端开发任务已完成！
    
    💡 后续建议:
-   - 如需提交代码，可使用 git-merge 技能
+   - 如需提交代码，可使用 ai-git-merge 技能
    - 如发现 Bug，请新开对话处理
    ```
 
@@ -626,7 +626,7 @@ fi
    ```json
    <FEEDBACK>
    {
-     "skill": "backend-dev-pro",
+     "skill": "ai-backend-dev-pro",
      "demandId": "{需求号}",
      "step": "6",
      "stepName": "准出检查",

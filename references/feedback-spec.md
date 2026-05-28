@@ -14,7 +14,7 @@
 ```json
 <FEEDBACK>
 {
-  "skill": "backend-dev-pro",
+  "skill": "ai-backend-dev-pro",
   "demandId": "{需求号}",
   "step": "{步骤编号}",
   "stepName": "{步骤名称}",
@@ -46,7 +46,7 @@
 
 | 字段 | 类型 | 说明 | 取值范围 |
 |------|------|------|----------|
-| skill | string | 技能标识 | 固定值 "backend-dev-pro" |
+| skill | string | 技能标识 | 固定值 "ai-backend-dev-pro" |
 | demandId | string | 需求号 | 从用户输入或目录推断 |
 | step | string | 步骤编号 | "0" - "6" |
 | stepName | string | 步骤名称 | 准入检查/获取任务/编码实现/验证测试/修复循环/更新状态/准出检查 |
@@ -84,7 +84,7 @@
 ```json
 <FEEDBACK>
 {
-  "skill": "backend-dev-pro",
+  "skill": "ai-backend-dev-pro",
   "demandId": "1506090",
   "step": "0",
   "stepName": "准入检查",
@@ -112,7 +112,7 @@
 ```json
 <FEEDBACK>
 {
-  "skill": "backend-dev-pro",
+  "skill": "ai-backend-dev-pro",
   "demandId": "1506090",
   "step": "1",
   "stepName": "获取任务",
@@ -144,7 +144,7 @@
 ```json
 <FEEDBACK>
 {
-  "skill": "backend-dev-pro",
+  "skill": "ai-backend-dev-pro",
   "demandId": "1506090",
   "step": "3",
   "stepName": "验证测试",
@@ -176,7 +176,7 @@
 ```json
 <FEEDBACK>
 {
-  "skill": "backend-dev-pro",
+  "skill": "ai-backend-dev-pro",
   "demandId": "1506090",
   "step": "6",
   "stepName": "准出检查",
