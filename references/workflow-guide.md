@@ -668,9 +668,11 @@ node .claude/skills/ai-tfs-integration/tools/get-workitem-relations.mjs {父需�
 调用 ai-tfs-integration 技能为工作项添加标签：
 
 ```bash
-# 添加标签命令
-node .claude/skills/ai-tfs-integration/tools/tfs-client.mjs add-tag {TFS_ID} "AI-CODING"
+# 添加标签命令（使用 tfs-query.mjs 命令行工具）
+node .claude/skills/ai-tfs-integration/tools/tfs-query.mjs add-tag {TFS_ID} "AI-CODING"
 ```
+
+**注意**：`tfs-client.mjs` 是类库模块，不能直接执行；`tfs-query.mjs` 才是命令行工具。
 
 **或使用 Skill 工具调用**：
 
