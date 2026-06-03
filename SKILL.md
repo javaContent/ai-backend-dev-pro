@@ -20,8 +20,9 @@ requires_tools: [Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion]
 requires_bins: [git, mvn, java]
 metadata:
   author: lzw3
-  version: 1.5.0
+  version: 1.6.0
   changes: |
+    - v1.6.0: 新增"最小改动原则"和"注释规则"章节，确保编码只做必要改动、每次改动必须有注释说明
     - v1.5.0: 新增 Step 5.5 更新TFS任务标签逻辑：通过任务名称判断后端任务，新增'AI-CODING'标签
     - v1.4.0: 新增 Step 3.5 启动验证环节，包含打包验证、启动验证、API响应检查，处理鉴权返回401/403的情况
 ---
@@ -195,6 +196,9 @@ cd worktree-{需求号} && mvn compile
 - [ ] 项目知识库已阅读理解
 - [ ] 需求知识库已补充阅读
 - [ ] 任务详情已读取
+- [ ] **最小改动原则已遵循（只改必要的代码）**
+- [ ] **改动注释已添加（每次改动都有注释说明）**
+- [ ] **未做未经请求的优化**
 - [ ] 代码实现遵循规范
 - [ ] 编译验证通过
 - [ ] 测试验证通过
